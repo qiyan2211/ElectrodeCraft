@@ -1,0 +1,63 @@
+{
+  "name": "EC-IDE-30d545bd",
+  "format": "folder",
+  "boards": [],
+  "pcb_count": 3,
+  "profile": {
+    "boards": {
+      "badf7602f1cd49bb": {
+        "uuid": "badf7602f1cd49bb",
+        "title": "Board1",
+        "zIndex": 1
+      },
+      "887fce90a4654909": {
+        "uuid": "887fce90a4654909",
+        "title": "Board2",
+        "zIndex": 2
+      },
+      "870c7d72a96c4f52": {
+        "uuid": "870c7d72a96c4f52",
+        "title": "Board3",
+        "zIndex": 3
+      }
+    },
+    "pcbs": {
+      "043ee5ac20d441be": {
+        "uuid": "043ee5ac20d441be",
+        "title": "IDE-001-g200",
+        "board": "badf7602f1cd49bb",
+        "parent_uuid": "",
+        "source": "",
+        "updateTime": 1797831056319,
+        "version": "1797831056319"
+      },
+      "14ca11a3b2a34fa6": {
+        "uuid": "14ca11a3b2a34fa6",
+        "title": "IDE-002-g300",
+        "board": "887fce90a4654909",
+        "parent_uuid": "",
+        "source": "",
+        "updateTime": 1797831056319,
+        "version": "1797831056319"
+      },
+      "82406da77bdb4576": {
+        "uuid": "82406da77bdb4576",
+        "title": "IDE-003-g400",
+        "board": "870c7d72a96c4f52",
+        "parent_uuid": "",
+        "source": "",
+        "updateTime": 1797831056319,
+        "version": "1797831056319"
+      }
+    },
+    "schematics": {},
+    "sheets": {},
+    "panels": {},
+    "blockSymbols": {},
+    "simSchematics": {},
+    "simulations": {}
+  },
+  "config": {
+    "settings": {}
+  }
+}

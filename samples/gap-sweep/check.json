@@ -1,0 +1,150 @@
+{
+  "input": "帮我设计4组叉指电极，指宽200微米，间距从200到500微米，每次增加100微米，20根指条，带焊盘和阻焊开窗。",
+  "parser": "offline rules",
+  "items": [
+    {
+      "id": "IDE-001",
+      "settings": {
+        "type": "IDE",
+        "w": 200,
+        "g": 200,
+        "n": 20,
+        "l": 8000,
+        "b": 800,
+        "W": 30000,
+        "H": 20000,
+        "minW": 150,
+        "minG": 180,
+        "many": true,
+        "start": 200,
+        "end": 500,
+        "step": 100,
+        "contacts": {
+          "pw": 2000,
+          "ph": 2000,
+          "lead": 2000,
+          "lw": 400,
+          "offset": 0
+        },
+        "board": {
+          "edge": 500,
+          "expand": 100,
+          "mark": "IDE"
+        }
+      },
+      "project": "EC-IDE-ad6342b9",
+      "lines": "24/24",
+      "pads": "2/2",
+      "layers": "通过",
+      "drc": "未运行"
+    },
+    {
+      "id": "IDE-002",
+      "settings": {
+        "type": "IDE",
+        "w": 200,
+        "g": 300,
+        "n": 20,
+        "l": 8000,
+        "b": 800,
+        "W": 30000,
+        "H": 20000,
+        "minW": 150,
+        "minG": 180,
+        "many": true,
+        "start": 200,
+        "end": 500,
+        "step": 100,
+        "contacts": {
+          "pw": 2000,
+          "ph": 2000,
+          "lead": 2000,
+          "lw": 400,
+          "offset": 0
+        },
+        "board": {
+          "edge": 500,
+          "expand": 100,
+          "mark": "IDE"
+        }
+      },
+      "project": "EC-IDE-357c54a0",
+      "lines": "24/24",
+      "pads": "2/2",
+      "layers": "通过",
+      "drc": "未运行"
+    },
+    {
+      "id": "IDE-003",
+      "settings": {
+        "type": "IDE",
+        "w": 200,
+        "g": 400,
+        "n": 20,
+        "l": 8000,
+        "b": 800,
+        "W": 30000,
+        "H": 20000,
+        "minW": 150,
+        "minG": 180,
+        "many": true,
+        "start": 200,
+        "end": 500,
+        "step": 100,
+        "contacts": {
+          "pw": 2000,
+          "ph": 2000,
+          "lead": 2000,
+          "lw": 400,
+          "offset": 0
+        },
+        "board": {
+          "edge": 500,
+          "expand": 100,
+          "mark": "IDE"
+        }
+      },
+      "project": "EC-IDE-a47c1629",
+      "lines": "24/24",
+      "pads": "2/2",
+      "layers": "通过",
+      "drc": "未运行"
+    },
+    {
+      "id": "IDE-004",
+      "settings": {
+        "type": "IDE",
+        "w": 200,
+        "g": 500,
+        "n": 20,
+        "l": 8000,
+        "b": 800,
+        "W": 30000,
+        "H": 20000,
+        "minW": 150,
+        "minG": 180,
+        "many": true,
+        "start": 200,
+        "end": 500,
+        "step": 100,
+        "contacts": {
+          "pw": 2000,
+          "ph": 2000,
+          "lead": 2000,
+          "lw": 400,
+          "offset": 0
+        },
+        "board": {
+          "edge": 500,
+          "expand": 100,
+          "mark": "IDE"
+        }
+      },
+      "project": "EC-IDE-7149278f",
+      "lines": "24/24",
+      "pads": "2/2",
+      "layers": "通过",
+      "drc": "未运行"
+    }
+  ]
+}

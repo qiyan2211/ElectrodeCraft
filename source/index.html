@@ -1,0 +1,224 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ElectrodeCraft · 电极设计台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff3f6;color:#1b3245;font:14px/1.6 "Microsoft YaHei",sans-serif}header,section,.bar,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{background:#102638;color:white;padding:16px 3%}header strong{font:700 21px Arial}header i{background:#55d5b7;color:#102638;font: bold 16px monospace;border-radius:8px;padding:8px}small{color:#718596}header small{color:#a6bccc}button,select,input{font:inherit;color:inherit;border:1px solid #cedae3;border-radius:7px;background:white;padding:7px 11px}button{cursor:pointer;font-weight:600}button:enabled:hover{border-color:#03947d;color:#08735f;background:#e0f7f0}button:disabled{opacity:.45;cursor:default}.main{color:white;background:#067e70;border-color:#067e70}header button{color:#e2eef7;background:#203c51;border-color:#426073}
+main{max-width:1560px;margin:auto;padding:22px 3%;display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px}aside,article{background:white;border:1px solid #dbe3ea;border-radius:14px;overflow:hidden}aside{padding:19px;align-self:start}h3{font-size:15px;margin:0 0 12px}h3:not(:first-child){border-top:1px solid #e3eaef;padding-top:17px;margin-top:18px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}label{font-size:13px;color:#50677a}input:not([type=checkbox]),select{width:100%;min-width:0;display:block;margin-top:3px;font:15px/1.5 Consolas,monospace;color:#152f40;background:#f8fafc}select{font-family:inherit;margin-bottom:16px}input:focus{outline:2px solid #22b599}input[type=checkbox]{accent-color:#057f70}section,.bar,footer{padding:14px 18px}.push{margin-left:auto}.scene{background-color:#102536;background-image:radial-gradient(#2d485a 1px,transparent 1px);background-size:20px 20px;color:#c6d7e7;text-align:center;position:relative}.scene svg{display:block;width:100%;height:clamp(340px,47vh,580px)}.scene div{padding:10px;font:13px monospace}.bar{border-bottom:1px solid #e0e8ee}section strong{font-size:16px}.tag{background:#e0f6ed;color:#00735d;border-radius:14px;padding:3px 10px;font-size:13px}.bad{background:#fff1df;color:#a54612}.msg{padding:9px 17px;font-size:13px}table{width:100%;border-collapse:collapse;text-align:left;font:13px/1.6 Consolas,"Microsoft YaHei",monospace}th,td{padding:9px 14px;white-space:nowrap;border-bottom:1px solid #edf1f4}th{color:#697f90;background:#f7fafc}tbody tr{cursor:pointer}tbody tr:hover,.chosen{background:#eaf8f5}footer{font-size:12px;color:#607787}#warn{color:#b44221}#list{max-height:230px;overflow:auto}#sweep{grid-template-columns:repeat(3,1fr)}[hidden]{display:none!important}@media(max-width:820px){main{grid-template-columns:1fr}header strong{font-size:18px}aside{padding:14px}.push{margin-left:0}section,.bar{padding:12px}.scene svg{height:320px}}
+#view{padding:0;cursor:grab;touch-action:none;user-select:none;overflow:hidden}#view:active{cursor:grabbing}
+#tools{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:8px 10px 14px}
+#tools button{font:13px/1.5 "Microsoft YaHei",sans-serif;color:#e2eef7;background:#203c51;border-color:#426073;padding:5px 11px}
+#tools button:hover{background:#29516a}#tools label{color:#c6d7e7}
+#tools #focusGap{color:#74e3cc}#ratio{min-width:54px}
+#stats{display:flex;gap:18px;flex-wrap:wrap;padding:14px 18px;background:#f5fafb;border-bottom:1px solid #deebed}
+#stats b{display:block;font:600 17px/1.5 Consolas,monospace}
+#stats div:first-child b{color:#067e70}#stats small{color:#516b7a}
+#list th{position:sticky;top:0}
+#note{padding:10px 12px;background:#edf7f6;color:#23675f;border-radius:8px;margin:-5px 0 12px;font-size:13px}
+#legend{line-height:1.8;overflow-wrap:anywhere}#stats{gap:12px 18px}
+#stats div{min-width:78px}#stats b{font-size:16px}
+#gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:16px}
+#gallery button{padding:6px 2px;font:12px/1.7 "Microsoft YaHei",sans-serif;color:#486072;border:1px solid #dce6ec;background:#f7fafc}
+#gallery button[aria-pressed=true]{background:#14364a;color:white;border-color:#14364a}
+#gallery button:hover{border-color:#0eac96}
+#gallery svg{display:block;width:100%;height:39px;margin-bottom:4px}
+#gallery path{stroke:currentColor;stroke-linecap:round;fill:none;stroke-width:2}
+#gallery path+path{stroke:#149785}#gallery button[aria-pressed=true] path+path{stroke:#5ad8c8}
+#naming{margin:0 0 16px;border-bottom:1px solid #dbe5eb;padding-bottom:12px}
+#naming input{font:14px/1.6 "Microsoft YaHei",sans-serif;background:white}
+#naming summary{cursor:pointer;color:#067e70;font-size:13px;margin:9px 0 6px}
+#naming button{padding:0;border:0;color:#067e70;font-size:12px;float:right}
+#aliases{display:grid;gap:6px;max-height:245px;overflow:auto}
+#aliases label{display:grid;grid-template-columns:44px 1fr;align-items:center}
+#aliases input{margin:0}#title,#stats small,#legend span{overflow-wrap:anywhere}
+#stats>div{max-width:100%}#legend span{display:inline-block;max-width:100%}
+#bridge{margin:8px 16px 16px;border:1px solid #b8dad5;border-radius:10px;background:#f6fbfa;padding:12px;overflow-wrap:anywhere}
+#bridge summary{font-weight:bold;color:#006b5f;cursor:pointer}#bridge .actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+#bridge select{width:min(265px,100%);margin:0}#linkResult{max-height:460px;overflow:auto;font-size:13px}#linkResult>div{padding:4px}.pcbPicture svg{display:block;width:100%;height:245px}.pcbPicture{background:#102536;border-radius:9px}
+#mode,#verdict{display:inline-block;font-size:12px;padding:3px 9px;border-radius:6px;background:#dfeeea;margin:3px;font-weight:500}
+#verdict{background:#e7edf3;color:#405364}#verdict.warn{background:#ffeed4;color:#89400a}#verdict.ok{background:#d4f8e4;color:#006249}
+#bridge p{font-size:13px;line-height:1.6}#auditInfo,#comparison{white-space:pre-line;overflow-wrap:anywhere}#comparison{font-weight:600;color:#144c63}#oldCheck{color:#a74412}
+#queue{margin:12px 0;padding:13px;border:1px solid #b6dbd1;border-radius:10px;background:#f6fbfa;font-size:14px}#queue summary{cursor:pointer;font-weight:bold;color:#08695e}#queue .actions{display:flex;gap:8px;flex-wrap:wrap}#qTable{width:100%;white-space:nowrap;background:white;margin-bottom:12px}#qTable td,#qTable th{padding:9px;text-align:left}#queue [hidden]{display:none!important}#qState{color:#355769}#qRows tr{cursor:default}
+#assistantBox{padding:14px 16px;background:#f3f9fa;border:1px solid #c9e0e6;border-radius:12px;margin-bottom:14px}
+#assistantBox summary{cursor:pointer;font-weight:700;color:#173c52;font-size:16px}
+#assistantBox textarea{display:block;width:100%;resize:vertical;border-radius:8px;border:1px solid #c7d7dd;padding:10px 12px;font:inherit;color:#183a4a;margin:10px 0}
+#assistantBox .bar{padding:0;margin:8px 0;gap:7px;background:none;border:none}
+#assistantBox select{width:auto;max-width:220px;margin:0}
+#candidate{margin-top:10px;display:grid;grid-template-columns:minmax(170px,30%) 1fr;gap:15px;background:white;padding:12px;border-radius:9px}
+#candidateText,#proposalMsg{white-space:pre-line;overflow-wrap:anywhere;font-size:13px;line-height:1.8}
+#candidateText{margin:6px 0 10px}#proposalMsg{color:#965020}
+#candidateImg{background:#102638;border-radius:8px;display:grid;place-items:center}
+#candidateImg svg{height:160px;width:100%}
+@media(max-width:780px){#candidate{grid-template-columns:1fr}}
+#arena{border-top:1px solid #c6dedc;margin-top:10px;padding-top:9px}#arena summary{font-size:14px;color:#056b62}#aManual{margin:10px 0}#aOptions{display:flex;flex-wrap:wrap;gap:10px}#aOptions label{background:#fff;padding:6px 9px;border-radius:6px}#aMsg{color:#92521b}#aBase,#aText,#aMsg,#aOptions{overflow-wrap:anywhere}#aBase{font-size:13px;color:#386064}#aTable{background:white}#aRows tr{cursor:auto}#aName{width:min(320px,100%)}#aRows td{padding:8px}#aRows td.diff{white-space:normal;color:#914622;overflow-wrap:anywhere}#labDialog{width:min(1420px,97vw);max-width:none;max-height:95vh;padding:0;border:0;border-radius:15px;background:#eff4f6;overscroll-behavior:contain}#labDialog::backdrop{background:#091c30ba}#labNav{position:sticky;top:0;background:#102638;color:#fff;display:flex;gap:10px;align-items:center;padding:12px 3%;z-index:5;flex-wrap:wrap}#labNav strong{margin-right:auto}#labNav button{color:#103441}#labNav #labSave,header #showDemo{color:#0a3035;background:#66e3c1;border-color:#66e3c1}header{flex-wrap:wrap;height:auto}#labBody{display:block}
+@media print{body:has(#labDialog[open])> :not(#labDialog),#labNav{display:none!important}#labDialog[open]{position:static;overflow:visible;max-height:none;width:100%}}
+#study{background:white;border:1px solid #a4cfcb;border-radius:12px;margin:12px 0;padding:14px;font-size:14px}
+#study summary{cursor:pointer;color:#07685f;font-weight:700}#study [hidden]{display:none!important}
+#study .levels{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
+#study label{flex:1 1 135px;min-width:0}#study input,#study select{display:block;width:100%;margin-top:5px}
+#sResults{overflow:auto}#sResults table{width:100%;text-align:left;min-width:0}#sResults td,#sResults th{padding:9px;border-bottom:1px solid #edf1f1}
+#sResults th{background:#f0f7f7}#sResults tr{cursor:default}.sBad{color:#a44618}.sGood{color:#08796c}
+#sStatus{color:#294660;font-weight:600}
+#study{container-type:inline-size}#sResults td,#sResults th{padding:8px 5px;white-space:normal;overflow-wrap:anywhere}#sResults td:first-child,#sResults th:first-child{white-space:nowrap;position:sticky;left:0;background:#f2f8f8}
+#measurePanel{border-top:1px solid #ccdfdf;margin-top:14px;padding-top:12px}
+#measurePanel .bar{padding:0;margin:10px 0}
+#measureMsg{display:block;margin:8px 0}
+@container(max-width:560px){#sResults table,#sResults tbody{display:block}#sResults thead{display:none}#sResults tbody{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr));gap:8px}#sResults tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid #d8e7e6;border-radius:8px;overflow:hidden}#sResults td:first-child{grid-column:1/-1;font-weight:bold}#sResults td{font-size:12px}#sResults td:before{display:block;content:attr(data-key);color:#647689;font:11px system-ui}}
+body{background:#f1f5f8;color:#193548}
+header{padding:12px max(3%,calc((100% - 1466px)/2));background:#10283b;gap:8px}
+header button{font-size:13px;padding:7px 11px}header small{margin-right:auto}
+#workNav{background:white;border-bottom:1px solid #d9e3ea;position:sticky;top:0;z-index:20}
+#workNav>div{max-width:1560px;margin:auto;display:flex;align-items:center;padding:0 3%;gap:clamp(4px,1.5vw,26px)}
+#workNav button{border:0;border-radius:0;background:transparent;padding:15px 8px;display:flex;gap:8px;align-items:center;white-space:nowrap;color:#50677b;font-weight:600;border-bottom:3px solid transparent}
+#workNav button:hover{color:#00776a;background:#f3fbfa}
+#workNav button[aria-pressed=true]{border-color:#078576;color:#006f63}
+#workNav svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#wsMode{margin-left:auto;font-size:12px;color:#537185}
+button:focus-visible,summary:focus-visible{outline:3px solid #1fbda5;outline-offset:2px}
+main{padding-top:16px;align-items:start}
+main>article,aside{box-shadow:0 3px 10px #14354806;min-width:0}
+main>article>*,body[data-work=design] #wsContext{display:none}
+body[data-work=design] main>article>:is(section,.scene,#stats,#msg,.bar,#list,footer),
+body[data-work=ai] #assistantBox,body[data-work=plan] #study,body[data-work=eda] :is(#queue,#bridge),body[data-work=data] #analytics{display:revert}
+body[data-work=design] main>article>:is(section,.bar,footer){display:flex}
+body[data-work=design] #stats{display:flex;flex-wrap:wrap}
+body:not([data-work=design]) #wsContext{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 18px;border-bottom:1px solid #e4ebef;color:#3d586a;font-weight:600;background:#fafdff}
+#wsContext button{font-size:12px;white-space:nowrap;color:#007768}
+main>article>:is(#study,#queue,#bridge,#assistantBox){margin:0;border:none;background:white;border-radius:0;padding:20px}
+main>article>details>summary,#measurePanel>strong{font-size:17px;color:#15374a}
+main>article>#bridge{border-top:1px solid #dce7ec}
+#study .levels,#sStatus{padding:14px;border-radius:10px;background:#f0f7f7}
+#study .bar{padding:0 0 12px}
+#measurePanel{padding:22px;border:none;margin:0}
+#analytics:has(#measurePanel:not([hidden])) #mEmpty{display:none}
+#mEmpty{padding:64px 20px;text-align:center;color:#496477}
+#mEmpty h2{font-size:19px;color:#17354b}
+.wsGlyph{font:44px/56px system-ui;width:56px;margin:auto;background:#e0f5f0;border-radius:15px;color:#007f71}
+body[data-work=data] main{display:block;max-width:1160px}
+body[data-work=data] aside{display:none}
+@media(min-width:821px){aside{position:sticky;top:72px;max-height:calc(100vh - 90px);overflow:auto;scrollbar-width:thin;scrollbar-color:#c7d6df transparent}body[data-work=design] main>article{position:sticky;top:72px}}
+@media(max-width:1050px){#wsMode,header small{display:none}main{grid-template-columns:265px minmax(0,1fr);gap:12px;padding-inline:12px}aside{padding:13px}}
+@media(max-width:820px){main{display:flex;flex-direction:column;align-items:stretch}main>article{order:-1}#workNav>div{padding:0 3px;gap:0}#workNav button{flex:1;justify-content:center;padding:10px 0;font-size:12px;flex-direction:column;gap:3px}header strong{margin-right:30%}header button{padding:6px;font-size:12px}header .push{margin-left:0}header{gap:5px}main>article>:is(#study,#queue,#bridge,#assistantBox),#measurePanel{padding:13px}#wsSample{font-size:12px}.scene svg{height:280px}}
+@media(max-width:480px){header strong{margin-right:15%}header button{flex:auto}#workNav button{font-size:11px}#workNav svg{width:16px;height:16px}main{padding:9px}#wsContext{flex-wrap:wrap}}
+body:not([data-work=design]) main>article>#stats{display:none} body[data-work=design] main>article>#msg:empty{display:none}body[data-work=design] main>article>#physics{display:block}
+#physics{border-block:1px solid #dce8eb;padding:13px 18px;color:#264659;font-size:13px}
+#physics summary{cursor:pointer;font-weight:bold;color:#067567}
+#physics small{font-weight:400;color:#546e80}
+.phInputs,#phMetrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(136px,100%),1fr));gap:10px;margin:12px 0}
+#phMetrics div{border-radius:8px;background:#edf7f6;color:#436371;padding:10px}
+#phMetrics b{display:block;font-size:19px;color:#07665b;font-variant-numeric:tabular-nums}
+#phNote{color:#ad4917}.phHead{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:10px 0}
+#phMap{width:auto}.phPlot{position:relative;background:#102536;padding-bottom:7px;border-radius:9px;overflow:hidden}
+#phCanvas{display:block;width:100%}.phPlot i{position:absolute;bottom:0;height:7px;background:#ffb669;left:0}
+#phBars2{left:auto;right:0;background:#69ebd2}
+#phCap{text-align:center;margin-top:6px}
+.ramp{display:inline-block;width:90px;height:9px;background:linear-gradient(90deg,#0f1e37,#205285,#19a9a6,#c5e08c,#ffa947);border-radius:6px}
+#phTable{overflow:auto;max-height:250px;margin-top:12px}#phTable tr{cursor:default}
+#phTable th{position:sticky;top:0;background:#f1f6f8}
+</style>
+<body data-work="design"><header><i>EC</i><strong>ElectrodeCraft</strong><small>电极设计台　v1.9</small><button class="push" id="showDemo">比赛演示</button><button id="showCurrent">设计报告</button><button id="load">打开参数</button><input id="file" type="file" accept=".json" hidden><button id="save">保存参数</button><button class="main" id="export">导出当前设计</button></header>
+<nav id="workNav" aria-label="工作区"><div><button data-go="design" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v18M20 3v18M4 5h12M8 10h12M4 15h12M8 20h12"/></svg>电极设计</button><button data-go="ai" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3Q10 11 2 12Q10 13 10 21Q11 13 19 12Q11 11 10 3ZM19 2v6M16 5h6"/></svg>AI 设计</button><button data-go="plan" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8M10 3v7L4 19Q3 21 6 21h12Q21 21 20 19L14 10V3M8 14h8"/></svg>实验设计</button><button data-go="eda" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4ZM8 12l3 3 5-6M8 2v2M16 2v2M8 20v2M16 20v2"/></svg>EDA 验证</button><button data-go="data" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M7 16v-5M12 16V5M17 16V9"/></svg>数据分析</button><span id="wsMode"></span></div></nav>
+<main><aside><h3>01　结构与尺寸 <small>　μm</small></h3>
+<div id="gallery" role="group" aria-label="选择电极结构"></div><select hidden id="type" aria-label="电极模板"><option value="IDE">叉指电极 · IDE</option><option value="TRI">平面三电极 · 平行条带</option><option value="CTR">圆形三电极 · 环与双弧</option><option value="SER">蛇形电极 · 连续折返</option><option value="RING">环形叉指电极 · 双母线</option><option value="ARRAY">多通道电极阵列 · 共用参比</option></select>
+<div id="note"></div>
+<div id="naming"><button id="restoreNames">恢复名称</button><label for="designName">电极名称</label>
+<input id="designName" type="text" maxlength="32" autocomplete="off">
+<details><summary>编辑各电极 / 通道名称</summary><div id="aliases"></div>
+<small>清空后恢复默认。原编号保留，方便核对接线。</small></details></div>
+<div class="fields" id="dims"></div>
+<div id="contactBox" style="background:#edf7f5;padding:12px;margin-top:14px;border-radius:10px">
+<label>输出模式<select id="contactMode"><option value="print">科研打印 · 仅电极</option><option value="pcb">PCB 接线 · 引出线与焊盘</option><option value="board">PCB 制板 · 板框与开窗</option></select></label>
+<div id="contactFields" hidden><div class="fields">
+<label>焊盘宽 μm<input id="pw" type="number" min="1"></label><label>焊盘高 μm<input id="ph" type="number" min="1"></label>
+<label>引出长度 μm<input id="lead" type="number" min="1"></label><label>引出线宽 μm<input id="lw" type="number" min="1"></label>
+<label>纵向偏移 μm<input id="offset" type="number"></label></div>
+<small id="routeHelp">正值让左侧 A 上移、右侧 B 下移。长度从汇流条外缘量到焊盘近边。面积含引线和焊盘。</small>
+<div id="boardFields" hidden style="margin-top:12px;border-top:1px solid #acd6ce;padding-top:12px">
+<b>制板预检 · μm</b>
+<div class="fields"><label>最小板边间距<input type="number" min="1" id="edge"></label><label>开窗单侧外扩<input type="number" min="0" id="expand"></label></div>
+<label>丝印前缀<input id="mark" maxlength="12" type="text"></label>
+<small>基底宽高决定板框。绿色虚线为指条交叠区开窗，丝印自动附加间距。开窗内铜面暴露，提交前请核验阻焊层及表面处理。</small></div></div></div>
+<h3>02　几何检查 <small>　μm</small></h3><div class="fields" id="limits"></div>
+<h3>03　间距对照 <input type="checkbox" id="many" aria-label="启用批量对照"></h3><div class="fields" id="sweep"></div>
+<p><small>间距为电极边缘净距。阈值为示例，请按实测工艺修改。每组对应独立 PCB。</small></p>
+<button id="demo">9 组间距示例</button> <button id="reset">恢复默认</button><div id="warn" role="alert"></div></aside>
+<article><div id="wsContext"><span id="wsSample"></span><button data-go="design">查看电极图 ↗</button></div>
+<details id="assistantBox" open>
+<summary>中文设计助手　<small id="aiMode">离线规则</small></summary>
+<textarea id="brief" maxlength="1000" rows="2" aria-label="描述电极设计需求" placeholder="例如：叉指电极，指宽 0.2 mm，净距 300 μm，20 根指条，带焊盘和开窗"></textarea>
+<div class="bar"><button class="main" id="propose">生成候选方案</button><button id="fillIDE">四组叉指</button><button id="fillArray">多通道</button><button id="fillSer">蛇形</button>
+<button class="push" id="listModels">检测本机模型</button><select id="modelChoice" aria-label="选择解析方式" hidden><option value="">离线规则</option></select></div>
+<small id="aiTip"></small>
+<details id="arena">
+<summary>多模型对照　<small id="aCount">同一需求，逐项核对</small></summary>
+<div class="bar"><button id="aStart" class="main">用上方需求建题</button><button id="aExample">四组叉指标准题</button><button id="aExport" disabled>导出记录 JSON</button><button id="aHTML" disabled>导出报告 HTML</button></div>
+<div id="aTask" hidden>
+<details><summary>导入上轮对照 JSON（可选）</summary>
+<small>仅接受相同题目和工艺阈值的导出记录。上轮按原参数重新核对，单独统计。</small>
+<input id="aHistory" type="file" accept=".json" aria-label="导入上轮模型对照记录"></details>
+<div id="aPast"></div><strong id="aText"></strong><div id="aBase"></div>
+<div class="bar"><button id="aDiscover">检测已配置接口</button><button id="aRun" disabled>调用勾选模型</button><button id="aStop" hidden>当前模型结束后停止</button></div>
+<div id="aOptions"></div><small id="aHint"></small>
+<details id="aManual"><summary>手动导入其他模型的回答</summary>
+<textarea id="aPrompt" rows="3" readonly aria-label="统一提示词"></textarea>
+<div class="bar"><button id="aCopy">复制统一提示词</button><input id="aName" maxlength="80" placeholder="厂商 / 模型名称" aria-label="回答来源"></div>
+<textarea id="aAnswer" rows="2" maxlength="4000" placeholder="粘贴模型返回的 JSON 参数，不要粘贴密钥" aria-label="模型回答"></textarea>
+<button id="aImport">加入对照</button></details>
+<div style="overflow:auto"><table id="aTable" hidden><thead><tr><th>模型与来源</th><th>耗时</th><th>模板 / 净距与线宽 μm</th><th>参数核对</th><th>几何预检</th><th>方案</th></tr></thead><tbody id="aRows"></tbody></table></div>
+<small>参数核对按题目与离线规则逐项比较。几何预检不包含嘉立创 DRC。人工导入的来源由填写人提供。</small></div>
+<div id="aMsg" role="status"></div></details>
+<div id="proposalMsg" role="status"></div>
+<div id="candidate" hidden><div id="candidateImg"></div><div><b id="candidateTitle"></b><div id="candidateText"></div>
+<button class="main" id="acceptPlan">确认应用到设计台</button> <button id="dropPlan">放弃</button></div></div>
+</details>
+<section><strong id="title">结构预览</strong><span id="status"></span><label class="push"><input type="checkbox" id="base"> 显示基底范围</label><button id="svg">导出 SVG</button></section>
+<details id="study"><summary>科研实验设计助手　·　实验分组</summary>
+<p>以当前预览样品为基准。输入多个水平，用逗号分隔。每个组合生成一份独立 PCB，最多 8 组。</p>
+<div class="levels">
+<label>实验变量<select id="sAxis"><option value="g">净距</option><option value="w">线宽 / 指宽</option><option value="n" id="sCountOpt">数量</option><option value="all">多因素 · 全部组合</option></select></label>
+<label id="sWBox"><span id="sWLabel">线宽 μm</span><input id="sW" value="200, 250"></label>
+<label id="sGBox">净距 μm<input id="sG" value="200, 300, 400, 500"></label>
+<label id="sNBox"><span id="sNLabel">数量</span><input id="sN" value="12, 16"></label>
+<label>每组测量次数<input id="sRep" type="number" value="3" min="1" max="20"></label></div>
+<div class="bar"><button id="sPreset">载入组合示例</button><button id="sBuild" class="main">生成实验组</button><button id="sCSV">测量表 CSV</button><button id="sZip">下载实验工程 ZIP</button><button id="sSend">发送实验组并检查</button><button data-go="data">测量分析 →</button></div>
+<p id="sStatus" role="status">测量次数只影响空白记录表。制板模式自动在丝印前缀后增加组号。</p><div id="sResults"></div>
+
+<small>调整变量后请重新生成。多因素模式会采用所有可见输入值，保持某一因素不变请只填一个值。投影为设计几何量，缺少数据时显示 —。联动结果见「EDA 验证」。</small></details>
+<div id="analytics">
+<div id="mEmpty"><div class="wsGlyph">∿</div><h2>先选择一组实验方案</h2><p>生成实验组后，即可导入测量表，查看各样品的均值、离散程度与因素对比。</p><button data-go="plan" class="main">前往实验设计</button></div>
+<div id="measurePanel" hidden>
+<strong>测量数据分析</strong>　<small>本地处理 · 每份表使用同一指标和单位</small>
+<p>在实验设计中下载「测量表 CSV」，填写测量指标、单位和实测值，保存为 UTF-8 CSV 后导入。请保留原始设计列。</p>
+<div class="bar"><button id="mCSV">下载空白测量表</button><button id="mLoad" class="main">导入测量 CSV</button><input id="mFile" type="file" accept=".csv" hidden><button id="mDemo">查看模拟示例</button><button id="mReport" disabled>导出分析报告</button></div>
+<span role="status" id="measureMsg"></span><div id="mView"></div></div></div><details id="queue"><summary>批量验证 · 六种结构　<span id="qCount">间距对照</span></summary>
+<div style="border-bottom:1px solid #cde1dd;padding:12px 0">
+<strong>六种结构对照</strong>　固定样品 · <select id="qKind" aria-label="六组接线模式"><option value="board">制板对照 · 板框与开窗</option><option value="wired">接线对照 · 带焊盘</option><option value="bare">原始对照 · 仅电极</option></select> · 指宽或线宽 200 μm · 设定净距 300 μm
+<p class="actions"><button id="qLocal">六种结构文件自检</button><button id="qLive">发送六组到嘉立创</button><button id="qZip">下载六组工程 ZIP</button></p>
+<small>自检在浏览器内生成并回读 PCB 文件，不改左侧设计。联动会依次新建六个工程，请勿切换 PCB。制板组按六种模板默认尺寸生成，独立于左侧参数。接线组保留原图，增加 200 μm 引线和 1.6 mm 方焊盘，无板框和独立开窗，面积栏留空。仅电极样品没有焊盘，可能触发 No Connection，按实际 DRC 记录。</small>
+</div><p class="actions"><button id="qDemo">载入 4 组叉指制板示例</button><button class="main" id="qRun">逐组发送并检查</button><button id="qStop" hidden>当前组结束后停止</button></p>
+<small id="qHelp"></small><p id="qState" role="status"></p>
+<div style="overflow:auto"><table id="qTable" hidden><thead><tr><th>样品</th><th>净距 μm</th><th>走线匹配</th><th>焊盘</th><th>文件图层</th><th>DRC</th><th>结果</th></tr></thead><tbody id="qRows"></tbody></table></div>
+<div class="actions" id="qTools" hidden><button id="qCSV">下载对照表 CSV</button><button id="qReport">下载验证报告 HTML</button><button id="qRaw">下载原始记录 JSON</button></div></details>
+<details id="bridge"><summary>嘉立创 EDA · 单板复核 <span id="mode"></span> <span id="verdict">未单独检查</span></summary>
+<p id="linkInfo" role="status"></p><div class="actions"><button class="main" id="sendBoard" disabled>发送当前样品并检查</button><button id="retryLink" hidden>重试原工程</button><button id="refreshLink" disabled>刷新窗口</button><select id="windows" aria-label="目标窗口"><option value="">选择已打开的窗口</option></select><button id="inspectBoard" disabled>读取当前 PCB 并检查</button></div>
+<label>复核历史核对记录（.json）<input type="file" id="auditFile" accept=".json"></label><p id="auditInfo" role="status"></p><label>读取已有 .epcb2 文件 <input type="file" id="readPcb" accept=".epcb2"></label>
+<p><small>核对顶层直线与本工具的矩形焊盘，忽略铜区和圆弧。DRC 由嘉立创对活动 PCB 执行。单样品按钮仅发送选中行。仅电极模式可能报告游离导线。</small></p><p id="oldCheck" role="status"></p><p id="comparison"></p><button id="saveCheck" hidden>下载本次核对记录 (.json)</button><div id="linkResult"></div></details>
+<div class="scene"><div id="legend"></div><div id="view"></div><div id="measure"></div><div id="tools"><label><input id="marks" type="checkbox" checked> 尺寸</label><button id="minus" aria-label="缩小">−</button><span id="ratio"></span><button id="plus" aria-label="放大">＋</button><button id="fit">适应</button><button id="focusGap">查看间距</button><small style="color:#aec6d7">滚轮缩放 · 拖动平移</small></div></div>
+<div id="stats"></div><details id="physics"><summary>物理分析　<small>理论估算 · 随设计更新</small></summary>
+<div class="phInputs"><label>电阻率 Ω·cm<input id="phRho" type="number" step="any" value="0.1"></label><label>膜厚 μm<input id="phT" type="number" step="any" value="10"></label><label id="phErbox">基底 εr<input id="phEr" type="number" step="any" value="4"></label><label id="phVbox">电压差 V<input id="phV" type="number" step="any" value="1"></label></div>
+<small>初始值仅为示例，请按固化膜实测值和基底资料填写。切换结构会沿用这些输入。</small>
+<div id="phNote" role="status"></div>
+<div id="phBody"><p id="phPath"></p><div id="phMetrics"></div>
+<div id="phIDE"><div class="phHead"><strong>相邻指条截面</strong><select id="phMap" aria-label="场图"><option value="E">电场强度</option><option value="V">电势分布</option></select></div>
+<div class="phPlot"><canvas width="800" height="300" id="phCanvas" aria-label="相邻指条上方的局部截面"></canvas><i id="phBars"></i><i id="phBars2"></i></div>
+<div id="phCap"></div><div class="phHead"><small id="phAxis"></small><span>0 <i class="ramp"></i> <span id="phScale"></span></span></div>
+<p>截面从 A 指中心到 B 指中心，电极位于底边。场强色标随样品变化，中心值取表面间隙中点。边缘高场截色，不用于读取峰值。</p>
+<small>电场采用无限周期薄指条近似，电势由水平场积分。电容按共形映射估算，上方空气、下方均匀半无限绝缘基底，忽略端部、汇流条、阻焊和寄生效应。不适用于电解液双电层或交流阻抗预测。</small></div>
+<div id="phTable"></div><p><small>均匀薄膜直流近似，R = ρL/(wt)。按指定路径计算，不含引出线、焊盘、接触电阻及转角修正。叉指单指电阻不代表 A、B 间电阻。</small></p></div>
+<button id="phExport">导出理论对照 CSV</button></details>
+
+<div class="msg" id="msg"></div>
+<div class="bar"><b id="count"></b><small>点击样品切换预览</small><button class="push" id="report">导出检查报告</button><button id="csv">导出 CSV</button></div>
+<div id="list"><table><thead><tr><th>样品编号</th><th>净距 μm</th><th>外接尺寸 mm</th><th>投影面积 mm²</th><th>检查结果</th></tr></thead><tbody id="rows"></tbody></table></div>
+<footer>环形采用折线近似。面积按顶层图形去重计算，含汇流条和圆头，不代表电化学活性面积。尺寸标注仅供预览。普通模式基底框仅供预览。制板模式包含板框、开窗与丝印，生产前请复查制造文件。解压 ZIP 后打开同名 .eprj3。</footer></article></main>
+<dialog id="labDialog" aria-label="电极验证总览"><div id="labNav"><strong>ElectrodeCraft　/　验证总览</strong><button id="labSave">导出完整报告</button><button id="labClose">返回设计台</button></div><div id="labBody"></div></dialog>
+<script src="geometry.js"></script><script src="eda.js"></script><script src="viewport.js"></script><script src="names.js"></script><script src="report.js"></script><script src="ui.js"></script><script src="batch.js"></script><script src="study.js"></script><script src="measure.js"></script><script src="link.js"></script><script src="intent.js"></script><script src="protocol.js"></script><script src="arena.js"></script><script src="assistant.js"></script><script src="demo.js"></script><script src="lab.js"></script><script src="workspaces.js"></script><script src="physics.js"></script></body></html>

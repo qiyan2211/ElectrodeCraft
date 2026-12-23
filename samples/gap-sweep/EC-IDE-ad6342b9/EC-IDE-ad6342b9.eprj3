@@ -1,0 +1,35 @@
+{
+  "name": "EC-IDE-ad6342b9",
+  "format": "folder",
+  "boards": [],
+  "pcb_count": 1,
+  "profile": {
+    "boards": {
+      "65d95f68b57a4a05": {
+        "uuid": "65d95f68b57a4a05",
+        "title": "Board1",
+        "zIndex": 1
+      }
+    },
+    "pcbs": {
+      "a2aa6ee5ffee4927": {
+        "uuid": "a2aa6ee5ffee4927",
+        "title": "IDE-001-g200",
+        "board": "65d95f68b57a4a05",
+        "parent_uuid": "",
+        "source": "",
+        "updateTime": 1798022830704,
+        "version": "1798022830704"
+      }
+    },
+    "schematics": {},
+    "sheets": {},
+    "panels": {},
+    "blockSymbols": {},
+    "simSchematics": {},
+    "simulations": {}
+  },
+  "config": {
+    "settings": {}
+  }
+}
